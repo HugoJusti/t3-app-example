@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client-js"
+  // "native" for local dev; the musl target is for the Alpine container.
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// A tiny example model so the app has something real to read/write.
+model Message {
+  id        String   @id @default(cuid())
+  name      String
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

@@ -1,0 +1,19 @@
+# ============================================================
+#  Dockerfile.migrate  —  the MIGRATOR (no domain needed)
+#  Its only job: push the Prisma schema into Postgres, then exit.
+#  This is the container that "pushes the db to the database".
+# ============================================================
+FROM node:20-alpine
+RUN apk add --no-cache openssl
+WORKDIR /app
+
+COPY package.json package-lock.json* ./
+COPY prisma ./prisma
+# Full install so the `prisma` CLI (a devDependency) is available.
+RUN npm install
+
+# DATABASE_URL is provided at RUNTIME by Coolify (not at build time).
+# `prisma db push` syncs schema.prisma straight into the database.
+# On a fresh DB this is non-destructive. Switch to `migrate deploy`
+# once you start committing real migrations (see README).
+CMD ["npx", "prisma", "db", "push", "--skip-generate"]
